@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hiveminds — Exit Interview Feedback Analysis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#FAF7EF;
+    --surface:#FFFFFF;
+    --surface-2:#F0ECDF;
+    --line:#E3DDCB;
+    --text:#22201A;
+    --muted:#6E6A5E;
+    --gold:#C0791A;
+    --gold-soft:#C0791A22;
+    --teal:#1F8577;
+    --coral:#C13F49;
+    --coral-soft:#C13F4922;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--text);font-family:'IBM Plex Sans',sans-serif;}
+  body{background:
+    radial-gradient(circle at 85% -10%, #F3E6C8 0%, transparent 45%),
+    radial-gradient(circle at -5% 20%, #E4EFEC 0%, transparent 40%),
+    var(--ink);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px 80px;}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;margin:0;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.14em;font-size:11.5px;color:var(--gold);}
+  .muted{color:var(--muted);}
+
+  /* ---- Hexagon signature pattern ---- */
+  .hex-row{display:flex;gap:6px;}
+  .hexdot{width:9px;height:9px;background:var(--gold);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);}
+
+  /* ---- Hero ---- */
+  header.hero{
+    position:relative;padding:64px 0 40px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hexfield{position:absolute;top:-40px;right:-60px;width:420px;height:420px;opacity:.5;pointer-events:none;}
+  .hero-inner{position:relative;z-index:1;}
+  .hero h1{font-size:44px;line-height:1.08;max-width:760px;letter-spacing:-0.01em;}
+  .hero h1 em{color:var(--gold);font-style:normal;}
+  .hero p.lede{max-width:620px;font-size:16px;line-height:1.6;color:var(--muted);margin-top:16px;}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px;}
+  .kpi{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:4px;padding:20px 20px 18px;position:relative;
+    clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    box-shadow:0 2px 10px rgba(90,70,20,0.06);
+  }
+  .kpi .num{font-family:'Fraunces',serif;font-size:34px;color:var(--gold);line-height:1;}
+  .kpi .lbl{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.4;}
+
+  section{padding:52px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px;}
+  .section-head h2{font-size:26px;}
+  .section-head .idx{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:13px;}
+
+  .grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px 26px;box-shadow:0 2px 12px rgba(90,70,20,0.05);}
+  .card h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:18px;font-family:'IBM Plex Sans',sans-serif;letter-spacing:.01em;}
+  .card h3 .n{color:var(--muted);font-weight:400;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+
+  /* bar chart rows built in JS */
+  .barlist{display:flex;flex-direction:column;gap:12px;}
+  .bar-row{display:grid;grid-template-columns:180px 1fr 40px;align-items:center;gap:10px;}
+  .bar-row .lbl{font-size:12.5px;color:var(--text);}
+  .bar-track{height:14px;background:var(--surface-2);border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;}
+  .bar-row .val{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-align:right;}
+
+  .rating-row{display:grid;grid-template-columns:210px 1fr 46px;align-items:center;gap:12px;}
+  .rating-row .lbl{font-size:13px;}
+  .rating-track{height:10px;background:var(--surface-2);border-radius:6px;overflow:hidden;position:relative;}
+  .rating-fill{height:100%;border-radius:6px;}
+  .rating-row .val{font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right;}
+  .scale-note{font-size:11px;color:var(--muted);margin-top:14px;font-family:'IBM Plex Mono',monospace;}
+
+  .donut-wrap{display:flex;align-items:center;gap:22px;}
+  .legend{display:flex;flex-direction:column;gap:9px;font-size:12.5px;}
+  .legend-item{display:flex;align-items:center;gap:8px;}
+  .swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+  .quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .voice-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  .voice-col{display:flex;flex-direction:column;gap:14px;}
+  .voice-col-head{display:flex;align-items:center;gap:9px;font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:4px;}
+  .voice-col-head .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .voice-col-head.good{color:var(--gold);}
+  .voice-col-head.good .dot{background:var(--gold);}
+  .voice-col-head.watch{color:var(--coral);}
+  .voice-col-head.watch .dot{background:var(--coral);}
+  .quote{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:20px 22px;}
+  .quote.watch{border-left-color:var(--coral);}
+  .quote p{font-size:14px;line-height:1.6;margin:0 0 12px;color:#2A2820;}
+  .quote .src{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+
+  .insight-list{display:flex;flex-direction:column;gap:16px;}
+  .insight{display:flex;gap:14px;}
+  .insight .mark{width:22px;height:22px;flex-shrink:0;background:var(--gold-soft);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);display:flex;align-items:center;justify-content:center;}
+  .insight .mark::after{content:'';width:6px;height:6px;background:var(--gold);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);}
+  .insight p{margin:0;font-size:13.5px;line-height:1.6;color:#3A3830;}
+  .insight strong{color:var(--text);}
+
+  footer{padding:36px 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+  footer .note{font-size:11.5px;color:var(--muted);max-width:640px;line-height:1.6;}
+
+  @media (max-width:860px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .grid-2,.grid-3,.quote-grid,.voice-cols{grid-template-columns:1fr;}
+    .hero h1{font-size:32px;}
+    .bar-row{grid-template-columns:120px 1fr 34px;}
+    .rating-row{grid-template-columns:130px 1fr 40px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <svg class="hexfield" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#C0791A" stroke-width="1">
+        <polygon points="200,40 260,75 260,145 200,180 140,145 140,75" opacity="0.5"/>
+        <polygon points="290,90 350,125 350,195 290,230 230,195 230,125" opacity="0.3"/>
+        <polygon points="110,90 170,125 170,195 110,230 50,195 50,125" opacity="0.25"/>
+        <polygon points="200,180 260,215 260,285 200,320 140,285 140,215" opacity="0.35"/>
+        <polygon points="290,230 350,265 350,335 290,370 230,335 230,265" opacity="0.2"/>
+      </g>
+    </svg>
+    <div class="hero-inner">
+      <h1 style="margin-top:14px;">Exit Interview Feedback Form<br><em>— Analysis</em></h1>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="num">39</div>
+          <div class="lbl">Completed reflections analyzed<br><span class="muted">out of 47 total exits this quarter</span></div>
+        </div>
+        <div class="kpi">
+          <div class="num">72%</div>
+          <div class="lbl">Would recommend Hiveminds<br><span class="muted">"Yes, absolutely" or "Maybe, with improvements"</span></div>
+        </div>
+        <div class="kpi">
+          <div class="num">54%</div>
+          <div class="lbl">Would consider rejoining<br><span class="muted">21 of 39 said "Yes" outright</span></div>
+        </div>
+        <div class="kpi">
+          <div class="num">2.56<span style="font-size:16px;color:var(--muted);">/5</span></div>
+          <div class="lbl">Lowest-rated dimension<br><span class="muted">Work-life balance — the clearest flag</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="sentiment">
+    <div class="section-head"><span class="idx">01</span><h2>Overall sentiment on the way out</h2></div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>How they'd describe the journey <span class="n">n=39</span></h3>
+        <div id="chart-journey" class="barlist"></div>
+      </div>
+      <div class="card">
+        <h3>Would recommend Hiveminds <span class="n">n=39</span></h3>
+        <div id="chart-recommend" class="barlist"></div>
+      </div>
+      <div class="card">
+        <h3>Would consider rejoining <span class="n">n=39</span></h3>
+        <div id="chart-rejoin" class="barlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ratings">
+    <div class="section-head"><span class="idx">02</span><h2>Experience ratings — where it held, where it slipped</h2></div>
+    <div class="card">
+      <h3>Average self-rating across 9 dimensions <span class="n">1–5 scale, n=39</span></h3>
+      <div id="chart-ratings" class="barlist"></div>
+      <div class="scale-note">▮ below 2.8 — priority watch-out&nbsp;&nbsp;&nbsp;▮ 2.8–3.3 — steady&nbsp;&nbsp;&nbsp;▮ above 3.3 — a real strength</div>
+    </div>
+  </section>
+
+  <section id="drivers">
+    <div class="section-head"><span class="idx">03</span><h2>What pulled them in, what pushed them out</h2></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>What they valued most while here <span class="n">multi-select, n=39</span></h3>
+        <div id="chart-enjoyed" class="barlist"></div>
+      </div>
+      <div class="card">
+        <h3>What made them explore new opportunities <span class="n">multi-select, n=39</span></h3>
+        <div id="chart-explore" class="barlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demographics">
+    <div class="section-head"><span class="idx">04</span><h2>Who's in this cohort</h2></div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>By department <span class="n">n=39</span></h3>
+        <div id="chart-dept" class="barlist"></div>
+      </div>
+      <div class="card">
+        <h3>By location <span class="n">n=39</span></h3>
+        <div id="chart-loc" class="barlist"></div>
+      </div>
+      <div class="card">
+        <h3>By tenure <span class="n">n=39</span></h3>
+        <div id="chart-tenure" class="barlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="voices">
+    <div class="section-head"><span class="idx">05</span><h2>Voice of exits</h2></div>
+    <div class="voice-cols">
+      <div class="voice-col">
+        <div class="voice-col-head good">
+          <span class="dot"></span>What went well
+        </div>
+        <div class="quote">
+          <p>"I have been a part of HiveMinds for the past four years, and it has been an incredible journey... My learnings go beyond processes and technical skills; I've grown in patience, respect, and people management."</p>
+          <div class="src">SEO · 3–5 years tenure</div>
+        </div>
+        <div class="quote">
+          <p>"Positive: great work environment with supportive team members and approachable management. Negative: work pressure can be high at times, and communication between teams could be improved."</p>
+          <div class="src">Finance · 3–5 years tenure</div>
+        </div>
+        <div class="quote">
+          <p>"Do let me know if there's a place for me in the near future. Would surely love to come back."</p>
+          <div class="src">SEO · 3–6 months tenure</div>
+        </div>
+      </div>
+      <div class="voice-col">
+        <div class="voice-col-head watch">
+          <span class="dot"></span>Watch-outs to address
+        </div>
+        <div class="quote watch">
+          <p>"My work life had become increasingly toxic, leaving me with little to no personal time. Despite putting in significant effort, my contributions were neither recognized nor appreciated."</p>
+          <div class="src">Branding · 7–12 months tenure</div>
+        </div>
+        <div class="quote watch">
+          <p>"Career growth, more regular feedback and recognition, and improved work-life balance would have made a strong difference in my decision to stay longer."</p>
+          <div class="src">Finance · 3–5 years tenure</div>
+        </div>
+        <div class="quote watch">
+          <p>"There has been a ton of requests for laptop change and none has ever been implemented — it would be really great if every employee gets a better laptop to work."</p>
+          <div class="src">Retail · 1–2 years tenure</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</div>
+
+<script>
+const data = {
+  journey: {"⭐ Amazing – learnt & grew a lot":17,"👍 Good – positive overall":13,"😐 Mixed – highs & lows":7,"🙁 Could've been better":2},
+  recommend: {"Yes, absolutely":26,"Maybe, with improvements":10,"Not right now":3},
+  rejoin: {"Yes":21,"Maybe":13,"Not at the moment":5},
+  ratings: {
+    "Work-life balance":2.56,
+    "Feeling appreciated & valued":2.62,
+    "Communication & transparency":2.87,
+    "Culture & inclusiveness":3.03,
+    "Support from People & Culture":3.08,
+    "Clarity of job responsibilities":3.18,
+    "Learning & growth opportunities":3.28,
+    "Relationship with manager":3.33,
+    "Collaboration within team":3.46
+  },
+  enjoyed: {
+    "Learning & development":29,"Supportive manager":20,"Culture & vibe":17,"Role clarity & career growth":16,
+    "Engagement & bonding activities":15,"Work timing & flexibility":15,"People & peer culture":15,
+    "Work-life balance":10,"Rewards & recognition":7,"Policies & HR support":7,"Compensation & benefits":6
+  },
+  explore: {
+    "Personal reasons (health, family, relocation)":22,"Better external opportunity":12,"Workload / work-life balance":6,
+    "Career progression gaps":6,"Compensation & appraisal concerns":6,"Lack of recognition or motivation":5,
+    "Flexibility (remote/hybrid)":3,"Manager/leadership dynamics":2,"Higher education / upskilling":2
+  },
+  dept: {"Retail":14,"Performance Marketing":10,"SEO":8,"Branding":4,"Finance":1,"Analytics":1,"People & Culture":1},
+  loc: {"Bengaluru":22,"Gurgaon":9,"Mumbai":8},
+  tenure: {"1-2 years":13,"3-5 years":6,"0-3 months":6,"2-3 years":6,"7-12 months":4,"3-6 months":4}
+};
+
+function renderBars(containerId, obj, opts={}){
+  const el = document.getElementById(containerId);
+  const max = opts.max || Math.max(...Object.values(obj));
+  const color = opts.color || 'var(--gold)';
+  const suffix = opts.suffix || '';
+  Object.entries(obj).forEach(([label,val])=>{
+    const row = document.createElement('div');
+    row.className='bar-row';
+    const pct = Math.max((val/max)*100, 3);
+    row.innerHTML = `<div class="lbl">${label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="val">${val}${suffix}</div>`;
+    el.appendChild(row);
+  });
+}
+
+function renderRatings(containerId, obj){
+  const el = document.getElementById(containerId);
+  Object.entries(obj).forEach(([label,val])=>{
+    const row = document.createElement('div');
+    row.className='rating-row';
+    const pct = (val/5)*100;
+    let color = 'var(--teal)';
+    if(val < 2.8) color = 'var(--coral)';
+    else if(val < 3.3) color = 'var(--gold)';
+    row.innerHTML = `<div class="lbl">${label}</div>
+      <div class="rating-track"><div class="rating-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="val" style="color:${color}">${val.toFixed(2)}</div>`;
+    el.appendChild(row);
+  });
+}
+
+renderBars('chart-journey', data.journey, {color:'var(--gold)'});
+renderBars('chart-recommend', data.recommend, {color:'var(--teal)'});
+renderBars('chart-rejoin', data.rejoin, {color:'var(--teal)'});
+renderBars('chart-enjoyed', data.enjoyed, {color:'var(--teal)'});
+renderBars('chart-explore', data.explore, {color:'var(--coral)'});
+renderBars('chart-dept', data.dept, {color:'var(--gold)'});
+renderBars('chart-loc', data.loc, {color:'var(--gold)'});
+renderBars('chart-tenure', data.tenure, {color:'var(--gold)'});
+renderRatings('chart-ratings', data.ratings);
+</script>
+</body>
+</html>
